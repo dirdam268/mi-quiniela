@@ -235,7 +235,22 @@
         {"aciertos": 10, "acertantes": 21762, "premio": 6.56}
       ],
       "elige8": {"acertantes": 49, "premio": 666.36},
+      "notas": [""],
       "fuente": "https://www.eduardolosilla.es/quiniela/ayudas/escrutinio/jornada_21", "capturado": "2026-11-19"
+    },
+    "23": {
+      "fecha": "2026-11-21", "recaudacion": 2940306.75, "bote": 220379.09,
+      "categorias": [
+        {"aciertos": 15, "acertantes": 30, "premio": 14696.74},
+        {"aciertos": 14, "acertantes": 152, "premio": 3095.06},
+        {"aciertos": 13, "acertantes": 3105, "premio": 71.02},
+        {"aciertos": 12, "acertantes": 28917, "premio": 7.63},
+        {"aciertos": 11, "acertantes": 148971, "premio": 1.48},
+        {"aciertos": 10, "acertantes": 455229, "premio": 0}
+      ],
+      "elige8": {"acertantes": 7235, "premio": 7.05},
+      "notas": ["14 aciertos: cobran 119,7 % de lo teorico (reparto distinto del publicado)", "10 aciertos: 455229 acertantes sin premio (el teorico seria 0,58 EUR cada uno; pasa a bote)"],
+      "fuente": "https://www.eduardolosilla.es/quiniela/ayudas/escrutinio/jornada_23", "capturado": "2026-11-26"
     }
   }
 }

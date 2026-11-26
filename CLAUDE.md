@@ -256,3 +256,22 @@ La versión oscura original está en el historial de git, por si hiciera falta.
   `m-resultado` de `.../escrutinio/jornada_N` (HTML leído a mano). El 18/10/2026 se
   cruzaron los 140 de J1–J12 y se corrigió J2 P1 (Athletic–Sevilla fue 2).
   Cuidado con `.Replace()` masivo en los JSON: cambia TODAS las coincidencias.
+
+## Cómo se «actualiza» (herramientas del proyecto, desde 26/11/2026)
+
+1. `leer_web.ps1 -Lista <jornada cerrada>,<siguientes>`: lee el HTML de eduardolosilla
+   (resultados con la casilla oficial `cas=`, % de cada bloque, horarios, cierre
+   oficial `finApuestas`). El segundo bloque de % es LAE. Una jornada futura que
+   aún no existe enseña datos de otra temporada: fiarse solo de la que muestra
+   `/quiniela` (la jornada vigente) y de las ya jugadas.
+2. `cerrar_jornada.ps1 -Jornada N -Signos "1,X,2,..." -Pleno "1-1"`: añade
+   resultados a `data/jNN_26-27.json` (falla si ya los tenía). Luego se actualizan
+   a mano `meta.actualizado` y la primera alerta («Jornada cerrada…»).
+3. Crear `data/jNN_26-27.json` de la nueva con el favorito de LAE en cada partido
+   (sin dobles, como se acordó), `fecha_cierre` oficial, etc.
+4. `escrutinio.ps1 -Jornadas N`, `estadisticas.ps1` (si Understat responde),
+   `construir.ps1`, commit y push; comprobar en la web real.
+- Solo se juegan las jornadas del fin de semana (las europeas y de selecciones
+  entre semana se saltan, como la J5, J10, J13, J15, J17, J19, J22 y J24).
+- Antes de dar por buenos los avisos de cabecera, contar de verdad: ya salieron
+  mal redactados o con la cuenta equivocada en J20 y J21.
