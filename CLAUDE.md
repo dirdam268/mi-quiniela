@@ -275,3 +275,25 @@ La versión oscura original está en el historial de git, por si hiciera falta.
   entre semana se saltan, como la J5, J10, J13, J15, J17, J19, J22 y J24).
 - Antes de dar por buenos los avisos de cabecera, contar de verdad: ya salieron
   mal redactados o con la cuenta equivocada en J20 y J21.
+
+## EN PAUSA (9/12/2026): modelo propio de probabilidades
+
+Pedido por Enrique: un modelo propio (en vez de fiarse solo del % de LAE) que use los
+enfrentamientos históricos de **todas** las temporadas, no solo esta. Se monta como
+**segunda opinión en paralelo** y solo pasará a ser el pronóstico si supera a LAE en
+unos 300 partidos (misma regla de la auditoría). Estado:
+- Hecho: `historico.ps1` descarga 28.039 partidos de 1ª y 2ª (1993/94 a hoy) de
+  football-data.co.uk, con cuotas de mercado, a `data/historico/partidos.csv`.
+  `modelo.ps1` (C# incrustado) tiene el Elo con ventaja de campo, ajuste por
+  ascensos/descensos y el término de enfrentamientos históricos entre cada pareja.
+- Resultado parcial del primer ajuste (2000-2017) y medida fuera de muestra
+  (2018-hoy), SOLO por liga: Primera 52,1% (±1,7), Segunda 45,6% (±1,6). Aún sin la
+  comparación con las cuotas ni el efecto del historial entre equipos (había un fallo
+  de filtro, corregido el 9/12 sin volver a ejecutar).
+- Falta: 1) `powershell -ExecutionPolicy Bypass -File modelo.ps1 -Modo ajustar` y mirar
+  si el historial entre equipos mejora algo y cómo queda frente a las cuotas;
+  2) `-Modo predecir -Jornada N -Escribir` (añade mod_1/mod_x/mod_2 al JSON);
+  3) enseñarlo en la app al lado del % de LAE (en el detalle, y un aviso en la fila
+  cuando el modelo discrepe del pronóstico); 4) medirlo jornada a jornada contra LAE.
+- Solo cubre 1ª y 2ª (no hay histórico de Liga F, selecciones ni Europa). Para mejorarlo
+  de verdad haría falta una fuente fiable de lesionados y sancionados.
