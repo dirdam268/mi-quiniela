@@ -57,6 +57,9 @@ public class Par {
     return string.Format(CultureInfo.InvariantCulture, "K={0} H={1} Reg={2} Promo={3} Nu={4} Scale={5} W={6} Decay={7}", K, H, Reg, Promo, Nu, Scale, W, Decay);
   }
 }
+public class Consulta {
+  public string L, V; public DateTime Fecha; public double[] P; public double RL, RV;
+}
 public class Medida {
   public int N, NMk; public double LL, LLsub, MkLL; public int Hit, Hit12, HitSub, Hit12Sub, MkHit, MkHit12;
 }
@@ -171,6 +174,20 @@ public static class Modelo {
     }
     return md;
   }
+  // Preguntas "como estaban las probabilidades ese dia": se contestan con el estado del
+  // modelo usando SOLO partidos anteriores a la fecha de la pregunta (sin ver el futuro).
+  public static void Responde(List<Partido> ms, Par par, List<Consulta> qs) {
+    qs.Sort(delegate(Consulta a, Consulta b) { return a.Fecha.CompareTo(b.Fecha); });
+    var st = new Estado(par); int qi = 0;
+    foreach (Partido m in ms) {
+      while (qi < qs.Count && qs[qi].Fecha <= m.Fecha) { Resp(st, qs[qi]); qi++; }
+      st.Prepara(m); st.Actualiza(m);
+    }
+    while (qi < qs.Count) { Resp(st, qs[qi]); qi++; }
+  }
+  static void Resp(Estado st, Consulta q) {
+    if (st.R.ContainsKey(q.L) && st.R.ContainsKey(q.V)) { q.P = st.Prob(q.L, q.V, q.Fecha, true); q.RL = st.R[q.L]; q.RV = st.R[q.V]; }
+  }
   public static string Ajusta(List<Partido> ms, out Par mejor) {
     double[] Ks = { 12, 18, 24, 32 }, Hs = { 50, 70, 90 }, Rs = { 0.1, 0.25, 0.4 }, Ps = { 0, 60, 120 }, Ns = { 0.6, 0.8, 1.0 }, Ss = { 300, 400, 550 };
     mejor = new Par(); double mejorLL = 1e9; int n = 0;
@@ -252,40 +269,57 @@ if ($Modo -eq 'ajustar') {
   return
 }
 
-# --- predecir / medir: hace falta el estado final con los parametros guardados ---
+# --- predecir / medir: usan los parametros guardados ---
 if (-not (Test-Path $paramsFile)) { throw "faltan los parametros: ejecuta antes -Modo ajustar" }
 $pj = [IO.File]::ReadAllText($paramsFile, [Text.Encoding]::UTF8) | ConvertFrom-Json
 $par = New-Object Par
 foreach ($n in 'K', 'H', 'Reg', 'Promo', 'Nu', 'Scale', 'W', 'Decay', 'Shrink', 'Nuevo') { $par.$n = [double]$pj.$n }
-$st = New-Object Estado($par)
-foreach ($m in $ms) { $st.Prepara($m); $st.Actualiza($m) }
 function Fd([string]$nombre) {
   $k = Normaliza $nombre
   if ($ALIAS.ContainsKey($k)) { return $ALIAS[$k] }
   return $null
 }
+$div1 = '1' + [char]0xAA; $div2 = '2' + [char]0xAA
+function FechaCierre($j) {
+  try { return ([datetime]::Parse([string]$j.meta.fecha_cierre, $inv)).Date } catch { return $null }
+}
+# Prepara las consultas de una jornada: (partido, consulta) solo de 1a y 2a con nombres conocidos
+function Consultas($j, [datetime]$fecha, [bool]$soJugados) {
+  $lista = New-Object 'System.Collections.Generic.List[Consulta]'
+  $info = @()
+  foreach ($p in $j.partidos) {
+    if ($p.div -ne $div1 -and $p.div -ne $div2) { continue }
+    if ($soJugados -and (-not $p.resultado -or $p.lae_1 -eq $null)) { continue }
+    $l = Fd $p.local; $v = Fd $p.visit
+    if (-not $l -or -not $v) { continue }
+    $q = New-Object Consulta; $q.L = $l; $q.V = $v; $q.Fecha = $fecha
+    $lista.Add($q); $info += , @($p, $q)
+  }
+  return , @($lista, $info)
+}
+function Signo($pr) { if ($pr[0] -ge $pr[1] -and $pr[0] -ge $pr[2]) { return '1' }; if ($pr[2] -ge $pr[1]) { return '2' }; return 'X' }
 
 if ($Modo -eq 'predecir') {
   if ($Jornada -le 0) { throw "indica -Jornada N" }
   $f = Join-Path $dirData ('j{0:00}_26-27.json' -f $Jornada)
   $j = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) | ConvertFrom-Json
-  $cierre = $null
-  try { $cierre = [datetime]::Parse($j.meta.fecha_cierre, $inv) } catch { $cierre = Get-Date }
+  $fecha = FechaCierre $j
+  if (-not $fecha) { try { $fecha = ([datetime]::Parse([string]$j.meta.fecha_datos, $inv)).Date } catch { $fecha = (Get-Date).Date } }
+  $r = Consultas $j $fecha $false
+  [Modelo]::Responde($ms, $par, $r[0])
   $lineas = [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)
   $hechos = 0
-  foreach ($p in $j.partidos) {
-    if ($p.div -ne '1' + [char]0xAA -and $p.div -ne '2' + [char]0xAA) { continue }
-    $l = Fd $p.local; $v = Fd $p.visit
-    if (-not $l -or -not $v -or -not $st.R.ContainsKey($l) -or -not $st.R.ContainsKey($v)) { Write-Host ("  P{0} {1} - {2}: sin datos del modelo" -f $p.num, $p.local, $p.visit); continue }
-    $pr = $st.Prob($l, $v, $cierre, $true)
-    $a = [int][math]::Round(100 * $pr[0]); $b = [int][math]::Round(100 * $pr[1]); $c = 100 - $a - $b
-    $fav = if ($a -ge $c) { '1' } else { '2' }
+  foreach ($it in $r[1]) {
+    $p = $it[0]; $q = $it[1]
+    if (-not $q.P) { Write-Host ("  P{0} {1} - {2}: el modelo no conoce a alguno de los equipos" -f $p.num, $p.local, $p.visit); continue }
+    $a = [int][math]::Round(100 * $q.P[0]); $b = [int][math]::Round(100 * $q.P[1]); $c = 100 - $a - $b
     $lae = ''
     if ($p.lae_1 -ne $null) { $lae = ("  LAE {0}/{1}/{2}" -f $p.lae_1, $p.lae_x, $p.lae_2) }
-    "  P{0,2} {1,-18} - {2,-18} modelo {3,2}/{4,2}/{5,2} (rating {6:0} vs {7:0}){8}  pred app: {9}" -f $p.num, $p.local, $p.visit, $a, $b, $c, $st.R[$l], $st.R[$v], $lae, $p.pred | Write-Host
+    "  P{0,2} {1,-17} - {2,-17} modelo {3,2}/{4,2}/{5,2} (rating {6:0} vs {7:0}){8}  pred app: {9}" -f $p.num, $p.local, $p.visit, $a, $b, $c, $q.RL, $q.RV, $lae, $p.pred | Write-Host
     if ($Escribir) {
       for ($i = 0; $i -lt $lineas.Count; $i++) {
-        if ($lineas[$i] -match ('^\s*\{"num":' + $p.num + ',') -and -not $lineas[$i].Contains('"mod_1"')) {
+        if ($lineas[$i] -match ('^\s*\{"num":' + $p.num + ',')) {
+          if ($lineas[$i].Contains('"mod_1"')) { continue }
           $nuevo = $lineas[$i].Replace('"conf":', ('"mod_1":{0},"mod_x":{1},"mod_2":{2},"conf":' -f $a, $b, $c))
           if ($nuevo -ne $lineas[$i]) { $lineas[$i] = $nuevo; $hechos++ }
         }
@@ -301,7 +335,35 @@ if ($Modo -eq 'predecir') {
 }
 
 if ($Modo -eq 'medir') {
-  # Compara, en nuestros partidos ya jugados de 1a y 2a, el favorito del modelo (con el
-  # estado ACTUAL: ve tambien los partidos posteriores, asi que es optimista) y el de LAE.
-  Write-Host "AVISO: el modelo se mide con el estado final (ve el futuro de cada partido), solo vale como orientacion. La medida limpia es la de -Modo ajustar."
+  # Nuestros partidos de 1a y 2a ya jugados, con % LAE publicado (jornadas no provisionales).
+  # El modelo contesta con lo que sabia ANTES de la jornada (solo partidos anteriores).
+  $filas = @()
+  foreach ($file in Get-ChildItem (Join-Path $dirData 'j*_26-27.json') | Sort-Object Name) {
+    $j = [IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    if ($j.meta.provisional -eq $true) { continue }
+    $fecha = FechaCierre $j; if (-not $fecha) { continue }
+    $r = Consultas $j $fecha $true
+    if ($r[0].Count -eq 0) { continue }
+    [Modelo]::Responde($ms, $par, $r[0])
+    foreach ($it in $r[1]) {
+      $p = $it[0]; $q = $it[1]
+      if (-not $q.P) { continue }
+      $laeP = @([double]$p.lae_1, [double]$p.lae_x, [double]$p.lae_2)
+      $filas += [pscustomobject]@{ J = $j.meta.jornada; Div = $p.div; Real = $p.resultado; Lae = (Signo $laeP); Mod = (Signo $q.P); App = $p.pred }
+    }
+  }
+  $n = $filas.Count
+  if ($n -eq 0) { Write-Host "no hay partidos que medir"; return }
+  Write-Host ("Partidos de 1a y 2a de nuestras jornadas con % LAE ya jugadas: {0}" -f $n)
+  foreach ($grupo in @(@('Todos', $filas), @('1a Division', @($filas | Where-Object { $_.Div -eq $div1 })), @('2a Division', @($filas | Where-Object { $_.Div -eq $div2 })))) {
+    $g = @($grupo[1]); if ($g.Count -eq 0) { continue }
+    $aL = @($g | Where-Object { $_.Lae -eq $_.Real }).Count
+    $aM = @($g | Where-Object { $_.Mod -eq $_.Real }).Count
+    "{0,-12} n={1,3}  LAE {2} (+-{3})   modelo {4} (+-{5})" -f $grupo[0], $g.Count, (Pct $aL $g.Count), (Margen $aL $g.Count), (Pct $aM $g.Count), (Margen $aM $g.Count) | Write-Host
+  }
+  $acu = @($filas | Where-Object { $_.Lae -eq $_.Mod }); $dis = @($filas | Where-Object { $_.Lae -ne $_.Mod })
+  Write-Host ""
+  Write-Host ("Coinciden LAE y modelo en {0} partidos y aciertan {1}." -f $acu.Count, (Pct @($acu | Where-Object { $_.Lae -eq $_.Real }).Count $acu.Count))
+  Write-Host ("Discrepan en {0} partidos: gana LAE en {1}, gana el modelo en {2}, ninguno en {3}." -f $dis.Count, @($dis | Where-Object { $_.Lae -eq $_.Real }).Count, @($dis | Where-Object { $_.Mod -eq $_.Real }).Count, @($dis | Where-Object { $_.Lae -ne $_.Real -and $_.Mod -ne $_.Real }).Count)
+  return
 }

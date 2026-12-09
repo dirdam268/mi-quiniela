@@ -95,6 +95,7 @@ body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); col
 .barra i { height:100%; border-radius:2px; }
 .pcts { font-family:var(--mono); font-size:.62rem; color:var(--mut); display:flex; gap:3px; }
 .conf { font-family:var(--mono); font-size:.56rem; font-weight:600; }
+.mod-dif { font-family:var(--mono); font-size:.56rem; font-weight:700; color:#b45309; }
 
 /* ── Panel expandido ───────────────────────────────────────────────── */
 .detalle { margin-top:10px; padding-top:10px; border-top:1px solid var(--brd); }
@@ -421,6 +422,27 @@ function calcHistorico() {
   };
 }
 
+// Segunda opinion: el modelo propio (Elo + historial desde 1993, solo 1a y 2a) frente al
+// favorito de LAE, en los MISMOS partidos ya jugados. mod_* se calcula solo con lo que
+// se sabia antes de cada jornada (modelo.ps1), nunca con el futuro.
+const tieneMod = p => [p.mod_1, p.mod_x, p.mod_2].every(v => typeof v === 'number');
+const signoMax = (a, x, b) => (a >= x && a >= b) ? '1' : (b >= x ? '2' : 'X');
+function calcModelo() {
+  let n = 0, aMod = 0, aLae = 0, dis = 0, disMod = 0, disLae = 0;
+  for (const j of JORNADAS) {
+    if (j.meta.provisional) continue;
+    for (const p of j.partidos) {
+      if (!p.resultado || !tieneMod(p) || !tieneLae(p)) continue;
+      const sm = signoMax(p.mod_1, p.mod_x, p.mod_2), sl = signoMax(p.lae_1, p.lae_x, p.lae_2);
+      n++;
+      if (sm === p.resultado) aMod++;
+      if (sl === p.resultado) aLae++;
+      if (sm !== sl) { dis++; if (sm === p.resultado) disMod++; if (sl === p.resultado) disLae++; }
+    }
+  }
+  return n ? { n, aMod, aLae, dis, disMod, disLae } : null;
+}
+
 function tplAciertos(j) {
   const a = calcAciertos(j);
   if (!a) return '';
@@ -444,6 +466,9 @@ function tplAciertos(j) {
           una apuesta ${fmt(g.simple, g.jugados)}${nDobles ? `<br>${etqDobles} ${fmt(g.conDobles, g.jugados)}` : ''}
         </div>`).join('')}
         ${h.plenosJugados ? `<div class="mh-fila">Plenos: ${h.plenos}/${h.plenosJugados} (solo los que tenían pronóstico)</div>` : ''}
+        ${(() => { const m = calcModelo(); return m ? `<div class="mh-fila"><b>Modelo propio vs favorito de LAE</b> · ${m.n} partidos de 1ª y 2ª<br>
+          modelo ${fmt(m.aMod, m.n)} · LAE ${fmt(m.aLae, m.n)}<br>
+          discrepan en ${m.dis}: gana LAE ${m.disLae}, gana el modelo ${m.disMod}</div>` : ''; })()}
         <div class="mh-nota">Muestra: ${h.jugados} de ${MUESTRA_OBJETIVO} partidos. Con tan pocos, una diferencia de unos puntos entre métodos es ruido.</div>
       </div>`
     : '';
@@ -535,6 +560,14 @@ function pctDecision(p, doble) {
   const v = m[p.pred] + (doble ? m[doble.alt] : 0);
   return Number.isFinite(v) ? v : null;
 }
+// Aviso discreto en la fila cuando el modelo propio no esta de acuerdo con el pronostico
+function difModelo(p) {
+  if (!tieneMod(p)) return '';
+  const sm = signoMax(p.mod_1, p.mod_x, p.mod_2);
+  if (sm === p.pred) return '';
+  const v = { '1': p.mod_1, 'X': p.mod_x, '2': p.mod_2 }[sm];
+  return `<div class="mod-dif" title="El modelo propio (Elo + historial) prefiere otro signo que el pronóstico">⚑ modelo: ${sm} ${v}%</div>`;
+}
 // % de los goles elegidos en el pleno ("1-2" -> % de que el local marque 1 y el visitante 2)
 function pctPleno(p) {
   const idx = c => ['0', '1', '2', 'M'].indexOf(c);
@@ -582,7 +615,8 @@ function tplPartido(p) {
     : `<div class="signo${doble ? ' doble' : ''}" style="color:${varPred(p.pred)};border:1px solid ${bdPred(p.pred)};background:${bgPred(p.pred)}">${doble ? esc(signosDoble(p.pred, doble.alt)) : esc(p.pred)}${pd == null ? '' : `<small class="${tieneLae(p) ? '' : 'est'}" title="${tieneLae(p) ? '% LAE' : 'estimación, sin % LAE todavía'} que respalda ${doble ? 'el doble' : 'este signo'}">${tieneLae(p) ? '' : '~'}${pd}%</small>`}</div>
        ${barra(p.p1, p.px, p.p2)}
        <div class="pcts"><span style="color:var(--p1)">1</span>${p.p1}%<span style="color:var(--px)">X</span>${p.px}%<span style="color:var(--p2)">2</span>${p.p2}%</div>
-       <div class="conf" style="color:${varConf(p.conf)}">● ${esc(p.conf)}</div>`;
+       <div class="conf" style="color:${varConf(p.conf)}">● ${esc(p.conf)}</div>
+       ${difModelo(p)}`;
 
   let detalle = '';
   if (abierta) {
@@ -609,6 +643,9 @@ function tplPartido(p) {
       <div class="razon">💡 ${esc(p.razon)}</div>
       ${p.bajas ? `<div class="bajas">⚕ ${esc(p.bajas)}</div>` : ''}
       ${lae}
+      ${(!esPleno && tieneMod(p)) ? `<div class="lae">${barra(p.mod_1, p.mod_x, p.mod_2)}
+           <div class="pie"><span style="color:var(--p1)">1</span>${p.mod_1}%<span style="color:var(--px)">X</span>${p.mod_x}%<span style="color:var(--p2)">2</span>${p.mod_2}%<span class="et">modelo propio · Elo + historial desde 1993 (segunda opinión)</span></div>
+         </div>` : ''}
       ${tplAlineaciones(p)}
       ${tplStats(p)}
     </div>`;
