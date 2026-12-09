@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "jornada": 29,
+    "temporada": "26/27",
+    "provisional": true,
+    "fecha_cierre": "2026-12-12T13:00:00",
+    "bote": 1824681,
+    "fuente": "estimación sobre la «probabilidad real» de eduardolosilla.es, sin % LAE",
+    "fecha_datos": "2026-12-09",
+    "actualizado": "2026-12-09"
+  },
+  "contexto": {
+    "alertas": [
+      "⚠ PROVISIONAL: los % LAE aún no están publicados. El pronóstico sale de la «probabilidad real» de eduardolosilla.es (no son % de apuestas); los % de la pantalla llevan «~» porque son estimados. Cuando salgan los LAE se rehace",
+      "⏰ Cierre oficial el sábado 12 de diciembre a las 13:00 (primer partido, Levante – Alavés, a las 14:00)",
+      "📅 Reparto: 7 de 1ª · 3 de 2ª · 4 de Liga F · Pleno al 15: Real Madrid – Osasuna (domingo 21:00)",
+      "🎯 Sin dobles, como se acordó. Dos partidos con empate técnico entre el 1 y el 2 (Levante–Alavés y Espanyol–Sevilla, Liga F): se decantan por el signo que más juega el público (% Quinielista)",
+      "ℹ Las jornadas europeas entre semana no se juegan, como se acordó"
+    ]
+  },
+  "partidos": [
+    {"num":1,"div":"1ª","local":"Levante","local_emoji":"","local_nota":"","visit":"Dep. Alavés","visit_emoji":"⚪","visit_nota":"","dia":"Sáb·14:00","pred":"2","p1":36,"px":28,"p2":36,"conf":"BAJA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 36% · X 28% · 2 36%, empate técnico entre el 1 y el 2. Se elige el 2 porque es el que más juega el público (% Quinielista: 26-34-40).","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":2,"div":"1ª","local":"Villarreal","local_emoji":"🟡","local_nota":"","visit":"Rayo Vallecano","visit_emoji":"🔴","visit_nota":"","dia":"Sáb·16:15","pred":"1","p1":57,"px":23,"p2":20,"conf":"MEDIA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 57% · X 23% · 2 20%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":3,"div":"1ª","local":"Málaga","local_emoji":"🔵","local_nota":"","visit":"FC Barcelona","visit_emoji":"🔵","visit_nota":"","dia":"Sáb·18:30","pred":"2","p1":6,"px":11,"p2":83,"conf":"ALTA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 6% · X 11% · 2 83%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":4,"div":"1ª","local":"Real Betis","local_emoji":"🟢","local_nota":"","visit":"Racing Santander","visit_emoji":"⚪","visit_nota":"","dia":"Sáb·21:00","pred":"1","p1":68,"px":17,"p2":15,"conf":"ALTA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 68% · X 17% · 2 15%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":5,"div":"1ª","local":"Atlético Madrid","local_emoji":"🔴","local_nota":"","visit":"Valencia","visit_emoji":"⚪","visit_nota":"","dia":"Dom·14:00","pred":"1","p1":72,"px":18,"p2":10,"conf":"ALTA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 72% · X 18% · 2 10%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":6,"div":"1ª","local":"RC Deportivo","local_emoji":"🔵","local_nota":"","visit":"Athletic Club","visit_emoji":"🔴","visit_nota":"","dia":"Dom·16:15","pred":"2","p1":30,"px":28,"p2":42,"conf":"BAJA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 30% · X 28% · 2 42%, sin llegar al 50%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":7,"div":"1ª","local":"Real Sociedad","local_emoji":"🔵","local_nota":"","visit":"Getafe","visit_emoji":"🔵","visit_nota":"","dia":"Dom·18:30","pred":"1","p1":60,"px":23,"p2":17,"conf":"MEDIA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 60% · X 23% · 2 17%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":8,"div":"2ª","local":"Granada CF","local_emoji":"🔴","local_nota":"","visit":"Girona FC","visit_emoji":"🔴","visit_nota":"","dia":"Dom·16:15","pred":"2","p1":33,"px":28,"p2":39,"conf":"BAJA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 33% · X 28% · 2 39%. Segunda, nuestro punto débil.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":9,"div":"2ª","local":"Córdoba CF","local_emoji":"🟢","local_nota":"","visit":"CD Castellón","visit_emoji":"⚫","visit_nota":"","dia":"Dom·18:30","pred":"2","p1":33,"px":25,"p2":42,"conf":"BAJA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 33% · X 25% · 2 42%. Segunda, nuestro punto débil.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":10,"div":"2ª","local":"RCD Mallorca","local_emoji":"🔴","local_nota":"","visit":"Burgos CF","visit_emoji":"⚪","visit_nota":"","dia":"Dom·18:30","pred":"1","p1":58,"px":25,"p2":17,"conf":"MEDIA","razon":"Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 58% · X 25% · 2 17%. Segunda, nuestro punto débil.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":11,"div":"F","local":"Valencia","local_emoji":"⚪","local_nota":"","visit":"FC Barcelona","visit_emoji":"🔵","visit_nota":"","dia":"Sáb·16:30","pred":"2","p1":2,"px":16,"p2":82,"conf":"ALTA","razon":"Liga F. Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 2% · X 16% · 2 82%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":12,"div":"F","local":"Dep. Alavés","local_emoji":"⚪","local_nota":"","visit":"Real Madrid","visit_emoji":"⚪","visit_nota":"","dia":"Sáb·20:30","pred":"2","p1":10,"px":17,"p2":73,"conf":"ALTA","razon":"Liga F. Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 10% · X 17% · 2 73%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":13,"div":"F","local":"Real Sociedad","local_emoji":"🔵","local_nota":"","visit":"Atlético Madrid","visit_emoji":"🔴","visit_nota":"","dia":"Dom·12:00","pred":"2","p1":28,"px":25,"p2":47,"conf":"BAJA","razon":"Liga F. Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 28% · X 25% · 2 47%, sin llegar al 50%.","bajas":"Sin datos confirmados","suspendido":false,"urgente":false},
+    {"num":14,"div":"F","local":"RCD Espanyol","local_emoji":"⚪","local_nota":"","visit":"Sevilla","visit_emoji":"⚪","visit_nota":"","dia":"Dom·16:00","pred":"1","p1":35,"px":30,"p2":35,"conf":"BAJA","razon":"Liga F. Sin % LAE aún. «Probabilidad real» de eduardolosilla: 1 35% · X 30% · 2 35%, empate técnico entre el 1 y el 2. Se elige el 1 porque es el que más juega el público (% Quinielista: 48-30-22).","bajas":"Sin datos confirmados","suspendido":false,"urgente":false}
+  ],
+  "pleno": {
+    "num":15,
+    "div":"1ª",
+    "local":"Real Madrid","local_emoji":"⚪","local_nota":"",
+    "visit":"Osasuna","visit_emoji":"🔴","visit_nota":"",
+    "dia":"Dom·21:00",
+    "pred_signo":"1",
+    "pred_marcador":"M-0",
+    "razon":"Sin los % de goles de LAE. «Probabilidad real» de eduardolosilla (goles 0/1/2/M): Real Madrid 4/13/20/63, Osasuna 50/35/12/3. El marcador más probable de cada lado es M-0, y de ahí sale el 1 como signo.",
+    "bajas":"Sin datos confirmados",
+    "conf":"BAJA"
+  }
+}
